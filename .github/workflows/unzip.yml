@@ -1,0 +1,34 @@
+name: Unzip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ZIP_FILE: audio-twin-main.zip
+  FOLDER: audio-twin-main
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip into repo root
+        run: |
+          unzip -q "$ZIP_FILE"
+          # GITHUB_TOKEN can't push workflow files, so skip the zip's ci.yml
+          rm -rf "$FOLDER/.github/workflows"
+          cp -a "$FOLDER"/. .
+          rm -rf "$FOLDER" "$ZIP_FILE"
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unzip $ZIP_FILE" || echo "Nothing to commit"
+          git push
+          
